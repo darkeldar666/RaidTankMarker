@@ -83,11 +83,16 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           TOC_FILE: ${{ steps.version.outputs.toc }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          RELEASE_MESSAGE=$(printf '%s' "$COMMIT_MESSAGE" | \
+            sed -E "s/\[Release(:Patch|:Minor|:Major)?\]/[$VERSION]/gI")
+
           git add -- "$TOC_FILE"
-          git commit -m "Bump version to $VERSION"
+          git commit -m "$RELEASE_MESSAGE"
       - name: Create ZIP package
         id: package
         env:
